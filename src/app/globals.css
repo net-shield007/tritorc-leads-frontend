@@ -24,3 +24,50 @@ body {
   color: var(--background);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* --- Attribute-Based List Styling --- */
+
+/* 1. Reset the parent list container */
+/* This removes default bullets/numbers so we can add our own. */
+ol,
+ul {
+  list-style-type: none;
+  padding-left: 0;
+  /* Initialize a custom counter for our ordered list items */
+  counter-reset: custom-counter;
+}
+
+/* 2. Add common styling and spacing to all list items */
+li {
+  padding-left: 35px;
+  /* Creates indentation */
+  position: relative;
+  /* Needed for positioning the marker */
+  margin-bottom: 8px;
+  /* Adds space between list items */
+}
+
+/* 3. Style bullet points using the ::before pseudo-element */
+li[data-list="bullet"]::before {
+  content: "•";
+  /* The bullet character */
+  position: absolute;
+  left: 15px;
+  /* Position the bullet inside the padding area */
+  color: #333;
+}
+
+/* 4. Style numbered items using CSS Counters */
+li[data-list="ordered"] {
+  /* Each time we find an ordered item, we increase the counter */
+  counter-increment: custom-counter;
+}
+
+li[data-list="ordered"]::before {
+  /* Display the current value of the counter */
+  content: counter(custom-counter) ".";
+  position: absolute;
+  left: 15px;
+  /* Position the number inside the padding area */
+  color: #333;
+}
