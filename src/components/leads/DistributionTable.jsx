@@ -197,7 +197,7 @@ export default function DistributionTable() {
                                                     {lead.subject}
                                                 </div>
                                                 <div className="text-sm text-gray-600 truncate">
-                                                    {lead.message.substring(0, 60)}...
+                                                    {lead?.message?.substring(0, 60)}...
                                                 </div>
                                             </div>
                                         </td>

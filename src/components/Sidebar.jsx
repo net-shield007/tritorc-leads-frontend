@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { Home, Users, Settings } from "lucide-react";
+import { Home, Users, Settings, Newspaper } from "lucide-react";
 
 const routes = [
     { name: "Dashboard", path: "/", icon: Home, roles: ["superadmin", "admin", "editor", "viewer"] },
     { name: "Leads", path: "/leads", icon: Users, roles: ["superadmin", "admin", "editor", "viewer"] },
     { name: "Users", path: "/users", icon: Settings, roles: ["superadmin", "admin"] },
+    { name: "Blogs", path: "/blogs", icon: Newspaper, roles: ["superadmin", "admin", "blog-editor"] },
 ];
 
 export default function Sidebar({ open, setOpen, role }) {
