@@ -2,7 +2,7 @@ import axios from "axios";
 import { logout } from "@/utils/auth"; // we'll create this
 
 const api = axios.create({
-  baseURL: "https://backend.tritorc.com/api",
+  baseURL: "https://awrpmqzwtp.ap-south-1.awsapprunner.com/api",
   // baseURL: "http://localhost:4000/api",
 });
 
