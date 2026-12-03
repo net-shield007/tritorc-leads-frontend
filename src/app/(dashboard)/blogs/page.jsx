@@ -29,7 +29,6 @@ const updateBlogApi = async (id, payload) => {
     return res.data;
 };
 
-export { fetchBlogsApi, fetchBlogApi, createBlogApi, updateBlogApi };
 
 export default function Blog() {
     const [view, setView] = useState('list');
