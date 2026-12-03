@@ -28,7 +28,8 @@ export default function LeadsView() {
   const [exporting, setExporting] = useState(false);
 
   const editable = canEdit(user && user.role);
-  const filtersKey = JSON.stringify(filters);
+  // "open" only picks a lead for the drawer; it is not an API filter, so changing it must not reload the list.
+  const filtersKey = JSON.stringify({ ...filters, open: undefined });
 
   useEffect(() => {
     const controller = new AbortController();

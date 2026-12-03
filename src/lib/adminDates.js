@@ -2,6 +2,15 @@ import { addDays, format, formatDistanceToNowStrict, startOfDay, startOfMonth, s
 
 const ymd = (d) => format(d, "yyyy-MM-dd");
 
+// True for a real calendar day written "2026-11-05". URLs can be edited or shared by hand, so
+// anything else ("abc", "2026-13-45") must never reach date code that throws on invalid dates.
+export function isYmd(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
+}
+
 // Date-range shortcuts, as local calendar days ("2026-11-05").
 //  today / week / month are calendar periods up to today (the week starts on Monday);
 //  7d / 30d / 90d are rolling windows ending today.
@@ -18,11 +27,11 @@ export function presetRange(key) {
 export function toApiRange(from, to) {
   const out = {};
   const parse = (s) => s.split("-").map(Number);
-  if (from) {
+  if (from && isYmd(from)) {
     const [y, m, d] = parse(from);
     out.from = new Date(y, m - 1, d).toISOString();
   }
-  if (to) {
+  if (to && isYmd(to)) {
     const [y, m, d] = parse(to);
     out.to = addDays(new Date(y, m - 1, d), 1).toISOString();
   }

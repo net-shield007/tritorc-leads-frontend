@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { toApiRange } from "./adminDates";
+import { isYmd, toApiRange } from "./adminDates";
 
 // "open" is the id of a lead to open in the drawer (used by links from the map); it is not an API filter.
 const KEYS = ["q", "status", "country", "campaign", "page_name", "from", "to", "replied", "sort", "order", "page", "limit", "open"];
@@ -19,6 +19,9 @@ export function useLeadFilters() {
       const v = search.get(k);
       if (v) out[k] = v;
     });
+    // A malformed date in the URL is ignored instead of crashing the page.
+    if (out.from && !isYmd(out.from)) delete out.from;
+    if (out.to && !isYmd(out.to)) delete out.to;
     return out;
   }, [search]);
 

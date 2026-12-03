@@ -153,19 +153,58 @@ export default function MapView() {
 
   // Leads with no GPS are shown once per country (where the request came from, else the phone's
   // country). A country's position comes from Google's Geocoder and is cached for the session.
+  // Only real answers are cached ("OK" or "ZERO_RESULTS"). A rate-limit or network failure is retried a few
+  // times and, if it still fails, not remembered, so that country can appear on the next load.
+  // Lookups already running for a country are shared, and at most a few run at once.
   const countryPosRef = useRef(new Map()); // ISO code -> { lat, lng } | null
+  const countryPendingRef = useRef(new Map()); // ISO code -> Promise
+  const geocodeQueue = useRef({ active: 0, waiting: [] });
   const locateCountry = useCallback(
     (code) => {
       if (countryPosRef.current.has(code)) return Promise.resolve(countryPosRef.current.get(code));
+      if (countryPendingRef.current.has(code)) return countryPendingRef.current.get(code);
       const geocoder = new maps.Geocoder();
-      return new Promise((resolve) => {
-        geocoder.geocode({ componentRestrictions: { country: code } }, (results, status) => {
-          const loc = status === "OK" && results && results[0] ? results[0].geometry.location : null;
-          const pos = loc ? { lat: loc.lat(), lng: loc.lng() } : null;
-          countryPosRef.current.set(code, pos);
-          resolve(pos);
+      const queue = geocodeQueue.current;
+      const MAX_PARALLEL = 3;
+      const acquire = () =>
+        new Promise((go) => {
+          if (queue.active < MAX_PARALLEL) {
+            queue.active += 1;
+            go();
+          } else queue.waiting.push(go);
         });
-      });
+      const release = () => {
+        const next = queue.waiting.shift();
+        if (next) next();
+        else queue.active -= 1;
+      };
+      const once = () =>
+        new Promise((resolve) => {
+          geocoder.geocode({ componentRestrictions: { country: code } }, (results, status) => resolve({ results, status }));
+        });
+      const promise = (async () => {
+        await acquire();
+        try {
+          let res = await once();
+          for (let attempt = 1; res.status === "OVER_QUERY_LIMIT" && attempt <= 3; attempt++) {
+            await new Promise((r) => setTimeout(r, 500 * attempt));
+            res = await once();
+          }
+          if (res.status === "OK" && res.results && res.results[0]) {
+            const loc = res.results[0].geometry.location;
+            const pos = { lat: loc.lat(), lng: loc.lng() };
+            countryPosRef.current.set(code, pos);
+            return pos;
+          }
+          if (res.status === "ZERO_RESULTS") countryPosRef.current.set(code, null);
+          return null;
+        } finally {
+          release();
+          countryPendingRef.current.delete(code);
+        }
+      })();
+      countryPendingRef.current.set(code, promise);
+      return promise;
     },
     [maps]
   );

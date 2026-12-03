@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Loader2, Search, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { presetRange } from "@/lib/adminDates";
@@ -31,14 +31,26 @@ export default function LeadsToolbar({ filters, setFilters, facets, canExport, o
   const selectedStatuses = (filters.status || "").split(",").filter(Boolean);
 
   // Search runs shortly after typing stops.
+  // `pushed` is the last search this box put into the URL. When the URL later shows that same value it is
+  // only our own update coming back, and must not overwrite what has been typed since.
+  const pushed = useRef(filters.q || "");
   useEffect(() => {
     const id = setTimeout(() => {
-      if ((filters.q || "") !== text.trim()) setFilters({ q: text.trim() });
+      const next = text.trim();
+      if ((filters.q || "") !== next) {
+        pushed.current = next;
+        setFilters({ q: next });
+      }
     }, 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
-  useEffect(() => setText(filters.q || ""), [filters.q]);
+  useEffect(() => {
+    const q = filters.q || "";
+    if (q === pushed.current) return; // our own update
+    pushed.current = q; // changed from elsewhere (Clear filters, a link, back button)
+    setText(q);
+  }, [filters.q]);
 
   const activeTab = TABS.find((t) => (filters.status || "") === t.patch.status && (filters.replied || "") === t.patch.replied);
   const hasFilters = FILTER_KEYS.some((k) => filters[k]);

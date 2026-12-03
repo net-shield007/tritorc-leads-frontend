@@ -4,7 +4,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, Loader2, RotateCcw, Save } from "lucide-react";
 import { fetchTemplates, previewTemplate, resetTemplate, saveTemplate } from "@/lib/api";
-import { canManageTemplates } from "@/lib/auth";
+import { canEdit, canManageTemplates } from "@/lib/auth";
 import { ago } from "@/lib/adminDates";
 import { AdminContext } from "./context";
 import MailPreview from "./MailPreview";
@@ -49,9 +49,12 @@ export default function SettingsView() {
     }
   };
 
+  const allowed = canEdit(user?.role); // viewers have no Settings page (the tab is hidden; this covers a typed URL)
+
   useEffect(() => {
-    load();
-  }, []);
+    if (allowed) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allowed]);
 
   const current = useMemo(() => templates.find((t) => t.template === selected) || null, [templates, selected]);
 
@@ -137,6 +140,18 @@ export default function SettingsView() {
   };
 
   const readOnly = !canSave || !meta?.editable;
+
+  if (!allowed) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-6">
+        <h1 className="text-2xl font-black">Settings</h1>
+        <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          Your role cannot open Settings. Ask an admin if you need the reply templates changed.
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-6">

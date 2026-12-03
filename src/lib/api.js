@@ -4,8 +4,15 @@ import { getTracking } from './leadTracking';
 import { getLocationFields } from './geoLocation';
 import { getVisitorFields } from './visitor';
 
-// Staging and local builds set NEXT_PUBLIC_API_BASE_URL (or NEXT_PUBLIC_API_URL); without either the production backend is used.
-const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'https://awrpmqzwtp.ap-south-1.awsapprunner.com').replace(/\/+$/, '');
+// Set NEXT_PUBLIC_API_BASE_URL (or NEXT_PUBLIC_API_URL). Production builds fall back to the live backend;
+// `next dev` falls back to a local backend, so a missing .env.local can never send real replies or edit real leads.
+const PRODUCTION_API = 'https://awrpmqzwtp.ap-south-1.awsapprunner.com';
+const LOCAL_API = 'http://localhost:4000';
+const API_BASE_URL = (
+	process.env.NEXT_PUBLIC_API_BASE_URL ||
+	process.env.NEXT_PUBLIC_API_URL ||
+	(process.env.NODE_ENV === 'production' ? PRODUCTION_API : LOCAL_API)
+).replace(/\/+$/, '');
 
 const api = axios.create({
 	baseURL: API_BASE_URL,
