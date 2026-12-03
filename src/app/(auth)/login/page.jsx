@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BarChart3, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import api from "@/lib/axios";
 import { login, isAuthenticated } from "@/utils/auth"; // saves token to localStorage
 import { useRouter } from "next/navigation";
@@ -45,17 +45,12 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-red-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center px-4">
       <ToastContainer />
-      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md border border-gray-100">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <BarChart3 className="text-white" size={32} />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            Lead Dashboard
-          </h1>
-          <p className="text-gray-600">Sign in to access your dashboard</p>
+      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm">
+        <div className="text-center mb-6">
+          <p className="text-sm font-bold tracking-widest text-[#D6312F]">TRITORC</p>
+          <h1 className="text-2xl font-black text-gray-900">Leads dashboard</h1>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-6">
@@ -103,7 +98,7 @@ const LoginPage = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-red-600 hover:bg-red-700 text-white py-3 px-6 rounded-xl font-medium transition-colors disabled:opacity-50"
+            className="w-full bg-[#D6312F] hover:bg-[#b72826] text-white py-3 px-6 rounded-xl font-medium transition-colors disabled:opacity-50"
           >
             {loading ? "Signing In..." : "Sign In"}
           </button>

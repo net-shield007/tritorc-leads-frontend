@@ -2,6 +2,8 @@
 import { useEffect, useState, useContext } from "react";
 import { AuthContext } from "@/context/AuthContext";
 import RoleGuard from "@/components/RoleGuard";
+import LeadDetailsCell from "@/components/leads/LeadDetailsCell";
+import LeadReplyPanel from "@/components/leads/LeadReplyPanel";
 import api from "@/lib/axios"; // your global axios instance
 import { getStatusConfig, formatDate, formatTime } from "@/utils/func";
 import { ToastContainer, toast } from 'react-toastify';
@@ -113,7 +115,7 @@ export default function DistributionTable() {
     };
 
     return (
-        <div className="bg-white shadow rounded-lg overflow-hidden relative">
+        <div className="bg-white border rounded-xl overflow-hidden relative">
             <ToastContainer />
 
             {/* Loading overlay */}
@@ -127,22 +129,25 @@ export default function DistributionTable() {
                 <table className="w-full">
                     <thead className="bg-gray-50 border-b border-gray-200">
                         <tr>
-                            <th className="text-left px-6 py-4 text-sm font-medium text-gray-700">
+                            <th className="text-left px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                                 Lead
                             </th>
-                            <th className="text-left px-6 py-4 text-sm font-medium text-gray-700">
+                            <th className="text-left px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                                 Contact
                             </th>
-                            <th className="text-left px-6 py-4 text-sm font-medium text-gray-700">
-                                Subject
+                            <th className="text-left px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
+                                Region of interest
                             </th>
-                            <th className="text-left px-6 py-4 text-sm font-medium text-gray-700">
+                            <th className="text-left px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
+                Details
+              </th>
+              <th className="text-left px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                                 Status
                             </th>
-                            <th className="text-left px-6 py-4 text-sm font-medium text-gray-700">
+                            <th className="text-left px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                                 Date
                             </th>
-                            <th className="text-right px-6 py-4 text-sm font-medium text-gray-700">
+                            <th className="text-right px-4 py-3 text-xs font-bold uppercase tracking-wide text-gray-500">
                                 Actions
                             </th>
                         </tr>
@@ -151,7 +156,7 @@ export default function DistributionTable() {
                         {data.length === 0 && !loading ? (
                             <tr>
                                 <td
-                                    colSpan="6"
+                                    colSpan="7"
                                     className="text-center py-6 text-gray-500"
                                 >
                                     No data found
@@ -166,7 +171,7 @@ export default function DistributionTable() {
                                         className="hover:bg-gray-50 transition-colors cursor-pointer"
                                         onClick={() => openModal(lead)}
                                     >
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-3">
                                             <div className="flex items-center space-x-3">
                                                 <div>
                                                     <div className="font-medium text-gray-900">
@@ -178,7 +183,7 @@ export default function DistributionTable() {
                                                 </div>
                                             </div>
                                         </td>
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-3">
                                             <div className="space-y-1">
                                                 <div className="flex items-center text-sm text-gray-600">
                                                     <Mail size={14} className="mr-2 text-gray-400" />
@@ -191,10 +196,10 @@ export default function DistributionTable() {
                                             </div>
                                         </td>
 
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-3">
                                             <div className="max-w-xs">
                                                 <div className="font-medium text-gray-900 truncate">
-                                                    {lead.subject}
+                                                    {lead.region_of_interest}
                                                 </div>
                                                 <div className="text-sm text-gray-600 truncate">
                                                     {lead?.message?.substring(0, 60)}...
@@ -202,7 +207,10 @@ export default function DistributionTable() {
                                             </div>
                                         </td>
 
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-3">
+<LeadDetailsCell lead={{ ...lead, region_of_interest: undefined }} />
+</td>
+<td className="px-4 py-3">
                                             <span
                                                 className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${statusConfig.bg} ${statusConfig.text}`}
                                             >
@@ -211,7 +219,7 @@ export default function DistributionTable() {
                                             </span>
                                         </td>
 
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-3">
                                             <div className="text-sm text-gray-900">
                                                 {formatDate(lead.created_at)}
                                             </div>
@@ -220,14 +228,14 @@ export default function DistributionTable() {
                                             </div>
                                         </td>
 
-                                        <td className="px-6 py-4">
+                                        <td className="px-4 py-3">
                                             <div className="flex items-center justify-end space-x-2">
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         openModal(lead);
                                                     }}
-                                                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                    className="p-2 text-gray-400 hover:text-[#D6312F] hover:bg-red-50 rounded-lg transition-colors"
                                                 >
                                                     <Eye size={16} />
                                                 </button>
@@ -237,7 +245,7 @@ export default function DistributionTable() {
                                                             e.stopPropagation();
                                                             deleteLead(lead.id, e);
                                                         }}
-                                                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                        className="p-2 text-gray-400 hover:text-[#D6312F] hover:bg-red-50 rounded-lg transition-colors"
                                                     >
                                                         <Trash2 size={16} />
                                                     </button>
@@ -325,7 +333,7 @@ export default function DistributionTable() {
                                             </label>
                                             <a
                                                 href={`mailto:${selectedLead.email}`}
-                                                className="text-red-600 hover:text-red-700 font-medium"
+                                                className="text-[#D6312F] hover:text-red-700 font-medium"
                                             >
                                                 {selectedLead.email}
                                             </a>
@@ -336,7 +344,7 @@ export default function DistributionTable() {
                                             </label>
                                             <a
                                                 href={`tel:${selectedLead.phone}`}
-                                                className="text-red-600 hover:text-red-700 font-medium"
+                                                className="text-[#D6312F] hover:text-red-700 font-medium"
                                             >
                                                 {selectedLead.phone}
                                             </a>
@@ -483,11 +491,22 @@ export default function DistributionTable() {
                             </div>
                         </div>
 
+                        <div className="px-6 pb-6">
+                          <LeadReplyPanel
+                            kind="distribution"
+                            lead={selectedLead}
+                            onStatusChange={(status) => {
+                              setSelectedLead((prev) => ({ ...prev, status }));
+                              setData((prev) => prev.map((item) => (item.id === selectedLead.id ? { ...item, status } : item)));
+                            }}
+                          />
+                        </div>
+
                         {/* Modal Footer */}
                         <div className="px-6 py-4 border-t border-gray-200 flex space-x-3">
                             <a
                                 href={`tel:${selectedLead.phone}`}
-                                className="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 px-6 rounded-lg text-center font-medium transition-colors"
+                                className="flex-1 bg-[#D6312F] hover:bg-[#b72826] text-white py-3 px-6 rounded-lg text-center font-medium transition-colors"
                             >
                                 Call Lead
                             </a>

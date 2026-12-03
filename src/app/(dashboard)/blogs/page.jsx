@@ -62,8 +62,8 @@ export default function Blog() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 text-gray-800 font-sans p-4 sm:p-6 md:p-8">
-            <main className="p-6 md:p-8">
+        <div className="text-gray-800">
+            <main>
                 {renderContent()}
             </main>
         </div>
@@ -140,7 +140,7 @@ function BlogList({ onSelectBlog, onCreateNew }) {
                     </select>
                     <button
                         onClick={onCreateNew}
-                        className="px-6 py-2 bg-red-600 text-white font-semibold rounded-md shadow-md hover:bg-red-700 transition-all duration-200 transform hover:scale-105 whitespace-nowrap"
+                        className="px-6 py-2 bg-[#D6312F] text-white font-semibold rounded-md shadow-md hover:bg-[#b72826] transition-all duration-200 transform hover:scale-105 whitespace-nowrap"
                     >
                         Create New Post
                     </button>
@@ -168,7 +168,7 @@ function BlogList({ onSelectBlog, onCreateNew }) {
                                     </span>
                                     <button
                                         onClick={(e) => toggleBlogStatus(e, blog.id, blog.is_active)}
-                                        className={`px-4 py-2 rounded-md font-medium transition-colors ${blog.is_active ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-green-500 hover:bg-green-600 text-white'}`}
+                                        className={`px-4 py-2 rounded-md font-medium transition-colors ${blog.is_active ? 'bg-red-500 hover:bg-[#D6312F] text-white' : 'bg-green-500 hover:bg-green-600 text-white'}`}
                                     >
                                         {blog.is_active ? 'Deactivate' : 'Activate'}
                                     </button>

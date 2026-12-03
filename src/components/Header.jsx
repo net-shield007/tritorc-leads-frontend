@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { BarChart3, Plus, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { LogOut, Plus, X } from "lucide-react";
 import { logout } from "@/utils/auth";
 import RoleGuard from "@/components/RoleGuard";
 import PhoneInput from "react-phone-input-2";
@@ -9,7 +11,15 @@ import "react-phone-input-2/lib/style.css";
 import { toast } from "react-toastify";
 import api from "@/lib/axios"
 
-export default function Header({ toggleSidebar }) {
+const NAV = [
+    { href: "/", label: "Dashboard", exact: true, roles: ["superadmin", "admin", "editor", "viewer"] },
+    { href: "/leads", label: "Leads", roles: ["superadmin", "admin", "editor", "viewer"] },
+    { href: "/users", label: "Users", roles: ["superadmin", "admin"] },
+    { href: "/blogs", label: "Blogs", roles: ["superadmin", "admin", "blog-editor"] },
+];
+
+export default function Header({ role }) {
+    const pathname = usePathname();
     const [showAddModal, setShowAddModal] = useState(false);
     const [newLead, setNewLead] = useState({
         fullName: "",
@@ -81,45 +91,53 @@ export default function Header({ toggleSidebar }) {
         }
     };
 
+    const navItems = NAV.filter((item) => item.roles.includes(role));
+
     return (
-        <header className="bg-white border-b border-gray-200 sticky top-0 z-40">
-            <div className="mx-auto px-2 py-2">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                        <button onClick={toggleSidebar} className="p-2 rounded hover:bg-gray-100">
-                            <Menu size={20} className="text-black" />
-                        </button>
-                        <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center">
-                            <BarChart3 className="text-white" size={24} />
-                        </div>
-                        <div>
-                            <h1 className="text-xl font-bold text-gray-900">
-                                Lead Dashboard
-                            </h1>
-                            <p className="text-sm text-gray-600">
-                                Manage your sales pipeline
-                            </p>
-                        </div>
-                    </div>
+        <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
+            <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 md:px-6">
+                <Link href="/" className="flex items-baseline gap-2">
+                    <span className="text-sm font-black tracking-widest text-[#D6312F]">TRITORC</span>
+                    <span className="hidden text-sm font-semibold text-gray-500 sm:inline">Leads</span>
+                </Link>
 
-                    <div className="flex items-center space-x-3">
-                        <RoleGuard allowedRoles={['superadmin', 'admin', 'editor']}>
-                            <button
-                                onClick={() => setShowAddModal(true)}
-                                className="inline-flex items-center px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors"
+                <nav className="flex items-center gap-1 overflow-x-auto" aria-label="Dashboard sections">
+                    {navItems.map((item) => {
+                        const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+                        return (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                aria-current={active ? "page" : undefined}
+                                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                                    active ? "bg-red-50 text-[#D6312F]" : "text-gray-600 hover:bg-gray-100"
+                                }`}
                             >
-                                <Plus size={18} className="mr-2" />
-                                Add Lead
-                            </button>
-                        </RoleGuard>
+                                {item.label}
+                            </Link>
+                        );
+                    })}
+                </nav>
 
+                <div className="ml-auto flex items-center gap-2">
+                    <RoleGuard allowedRoles={['superadmin', 'admin', 'editor']}>
                         <button
-                            onClick={handleLogout}
-                            className="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors"
+                            onClick={() => setShowAddModal(true)}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D6312F] px-3 text-sm font-bold text-white transition-colors hover:bg-[#b72826]"
                         >
-                            Sign Out
+                            <Plus size={16} />
+                            <span className="hidden sm:inline">Add Lead</span>
                         </button>
-                    </div>
+                    </RoleGuard>
+                    {role && <p className="hidden text-xs font-semibold capitalize text-gray-500 sm:block">{role}</p>}
+                    <button
+                        onClick={handleLogout}
+                        aria-label="Sign out"
+                        title="Sign out"
+                        className="rounded-lg p-2 text-gray-600 transition-colors hover:bg-gray-100 hover:text-[#D6312F]"
+                    >
+                        <LogOut size={20} />
+                    </button>
                 </div>
             </div>
 
@@ -298,7 +316,7 @@ export default function Header({ toggleSidebar }) {
                                 <button
                                     onClick={addNewLead}
                                     disabled={!newLead.fullName || !newLead.email || loading}
-                                    className="flex-1 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white py-3 px-6 rounded-lg font-medium transition-colors"
+                                    className="flex-1 bg-[#D6312F] hover:bg-[#b72826] disabled:bg-gray-300 text-white py-3 px-6 rounded-lg font-medium transition-colors"
                                 >
                                     {loading ? "Adding..." : "Add Lead"}
                                 </button>

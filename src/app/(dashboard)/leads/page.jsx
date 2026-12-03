@@ -8,9 +8,13 @@ export default function LeadsPage() {
     const [activeTab, setActiveTab] = useState("products");
 
     return (
-        <div className="p-6 bg-gray-50 min-h-screen">
+        <div className="space-y-4">
+            <div>
+                <h1 className="text-2xl font-black">Leads</h1>
+                <p className="text-sm text-gray-500">Website enquiries from the main site, by type.</p>
+            </div>
             {/* Tabs */}
-            <div className="flex space-x-4 border-b mb-6">
+            <div className="flex flex-wrap gap-1" role="tablist" aria-label="Lead types">
                 {[
                     { id: "products", label: "Product Leads" },
                     { id: "contact", label: "Contact Leads" },
@@ -19,9 +23,11 @@ export default function LeadsPage() {
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`pb-2 px-4 border-b-2 transition-colors ${activeTab === tab.id
-                                ? "border-red-600 text-red-600"
-                                : "border-transparent text-gray-600 hover:text-red-600"
+                        role="tab"
+                        aria-selected={activeTab === tab.id}
+                        className={`rounded-full px-3 py-1 text-sm font-semibold transition-colors ${activeTab === tab.id
+                                ? "bg-[#D6312F] text-white"
+                                : "border bg-white text-gray-600 hover:bg-gray-50"
                             }`}
                     >
                         {tab.label}
