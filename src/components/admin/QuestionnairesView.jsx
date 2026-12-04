@@ -6,6 +6,7 @@ import { Download, Loader2, Paperclip, Search, Trash2, X } from "lucide-react";
 import { deleteQuestionnaire, downloadQuestionnaireFile, fetchQuestionnaire, fetchQuestionnaires } from "@/lib/api";
 import { canEdit } from "@/lib/auth";
 import { ago, fullDate } from "@/lib/adminDates";
+import { QUESTIONNAIRE_FIELDS } from "@/lib/questionnaireFields";
 import { AdminContext } from "./context";
 
 const PAGE = 25;
@@ -205,7 +206,18 @@ function Detail({ id, editor, onClose, onDeleted }) {
     }
   };
 
-  const entries = row ? Object.entries(row.answers || {}) : [];
+  // Every question in the form's own order, blank ones included; answers the list does not know come last.
+  const answers = row?.answers || {};
+  const known = new Set();
+  const groups = (QUESTIONNAIRE_FIELDS[row?.questionnaire] || []).map((section) => ({
+    title: section.title,
+    rows: section.fields.map((f) => {
+      known.add(f.key);
+      return [f.label, answers[f.key]];
+    }),
+  }));
+  const other = Object.entries(answers).filter(([key]) => !known.has(key)).map(([key, value]) => [label(key), value]);
+  if (other.length) groups.push({ title: "Other answers", rows: other });
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Questionnaire details">
@@ -247,17 +259,19 @@ function Detail({ id, editor, onClose, onDeleted }) {
           )}
 
           {row && (
-            <section>
-              <h3 className="mb-2 text-sm font-bold">Answers</h3>
-              <dl className="divide-y rounded-lg border text-sm">
-                {entries.map(([key, value]) => (
-                  <div key={key} className="grid grid-cols-5 gap-3 px-3 py-2">
-                    <dt className="col-span-2 text-gray-500">{label(key)}</dt>
-                    <dd className="col-span-3 whitespace-pre-wrap break-words">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
+            groups.map((group) => (
+              <section key={group.title} className="mb-5">
+                <h3 className="mb-2 text-sm font-bold">{group.title}</h3>
+                <dl className="divide-y rounded-lg border text-sm">
+                  {group.rows.map(([name, value]) => (
+                    <div key={name} className="grid grid-cols-5 gap-3 px-3 py-2">
+                      <dt className="col-span-2 text-gray-500">{name}</dt>
+                      <dd className={`col-span-3 whitespace-pre-wrap break-words ${value ? "" : "text-gray-300"}`}>{value || "-"}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))
           )}
         </div>
       </aside>
