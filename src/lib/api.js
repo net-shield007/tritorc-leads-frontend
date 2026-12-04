@@ -14,6 +14,8 @@ const API_BASE_URL = (
 	(process.env.NODE_ENV === 'production' ? PRODUCTION_API : LOCAL_API)
 ).replace(/\/+$/, '');
 
+export const API_BASE = API_BASE_URL;
+
 const api = axios.create({
 	baseURL: API_BASE_URL,
 	headers: { 'Content-Type': 'application/json' },
