@@ -17,7 +17,6 @@ const NAV = [
     { href: "/map", label: "Map", roles: ["superadmin", "admin", "editor", "viewer"] },
     { href: "/users", label: "Users", roles: ["superadmin", "admin"] },
     { href: "/settings", label: "Settings", roles: ["superadmin", "admin", "editor"] },
-    { href: "/blogs", label: "Blogs", roles: ["superadmin", "admin", "blog-editor"] },
 ];
 
 export default function Header({ role }) {

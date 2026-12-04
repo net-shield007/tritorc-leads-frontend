@@ -13,11 +13,13 @@ const NAV = [
   { href: "/admin", label: "Overview", exact: true },
   { href: "/admin/leads", label: "Leads" },
   { href: "/admin/map", label: "Map" },
+  { href: "/admin/questionnaires", label: "Questionnaires" },
+  { href: "/admin/calculator-settings", label: "Calculators", editorsOnly: true }, // staff settings for the website calculators
   { href: "/admin/settings", label: "Settings", editorsOnly: true }, // the reply mail templates; viewers cannot use the reply buttons
 ];
 
 // Login gate + top bar (navigation, user menu) around every dashboard screen.
-export default function AdminShell({ children }) {
+export default function AdminShell({ children, wide = false }) {
   const pathname = usePathname();
   const [authed, setAuthed] = useState(null); // null until the browser has been asked (avoids a server/client mismatch)
   const [user, setUser] = useState(null);
@@ -104,7 +106,7 @@ export default function AdminShell({ children }) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-7xl px-4 py-6 md:px-6">{children}</main>
+        {wide ? <main>{children}</main> : <main className="mx-auto max-w-7xl px-4 py-6 md:px-6">{children}</main>}
       </div>
       <Toaster richColors position="top-right" />
     </AdminContext.Provider>

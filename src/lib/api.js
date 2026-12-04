@@ -192,5 +192,32 @@ export async function previewTemplate(template, { subject, body, leadId } = {}, 
 	return res.data;
 }
 
+// Questionnaire submissions from the website (/tools/hot-tap-questionnaire, /tools/pipe-freezing-questionnaire).
+export async function fetchQuestionnaires(params = {}) {
+	const res = await api.get('/api/questionnaire', { params: cleanParams(params) });
+	return res.data;
+}
+
+export async function fetchQuestionnaire(id) {
+	const res = await api.get(`/api/questionnaire/${id}`);
+	return res.data;
+}
+
+export async function deleteQuestionnaire(id) {
+	const res = await api.delete(`/api/questionnaire/${id}`);
+	return res.data;
+}
+
+// Files need the login header, so they are fetched and then handed to the browser as a download.
+export async function downloadQuestionnaireFile(id, file) {
+	const res = await api.get(`/api/questionnaire/${id}/attachments/${file.id}`, { responseType: 'blob', timeout: 60000 });
+	const url = URL.createObjectURL(res.data);
+	const a = document.createElement('a');
+	a.href = url;
+	a.download = file.file_name;
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 export default api;
 
