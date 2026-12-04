@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, CheckCheck, Inbox, MapPin } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ago, fullDate } from "@/lib/adminDates";
+import { ago, fmtSeconds, fullDate } from "@/lib/adminDates";
 import { leadView } from "@/lib/leadView";
 import StatusBadge from "./StatusBadge";
 
@@ -67,6 +67,8 @@ export default function LeadsTable({ leads, loading, sort, order, onSort, onOpen
               <SortHead label="Country" column="country_name" sort={sort} order={order} onSort={onSort} />
               <TableHead>Location</TableHead>
               <SortHead label="Campaign / page" column="campaign_id" sort={sort} order={order} onSort={onSort} />
+              <TableHead className="hidden xl:table-cell">Message</TableHead>
+              <TableHead className="hidden xl:table-cell">Visitor</TableHead>
               <SortHead label="Status" column="status" sort={sort} order={order} onSort={onSort} />
               <TableHead>Replies</TableHead>
               <SortHead label="Received" column="created_at" sort={sort} order={order} onSort={onSort} />
@@ -76,8 +78,8 @@ export default function LeadsTable({ leads, loading, sort, order, onSort, onOpen
             {showSkeleton
               ? Array.from({ length: 6 }).map((_, i) => (
                   <TableRow key={i}>
-                    {Array.from({ length: 8 }).map((__, j) => (
-                      <TableCell key={j}>
+                    {Array.from({ length: 10 }).map((__, j) => (
+                      <TableCell key={j} className={j === 5 || j === 6 ? "hidden xl:table-cell" : undefined}>
                         <Skeleton className="h-4 w-full" />
                       </TableCell>
                     ))}
@@ -96,6 +98,7 @@ export default function LeadsTable({ leads, loading, sort, order, onSort, onOpen
                       <TableCell>
                         <p className="font-semibold">{lead.name}</p>
                         <p className="text-xs text-gray-500">{lead.company || "—"}</p>
+                        <p className="font-mono text-[11px] text-gray-400">#{lead.id}</p>
                       </TableCell>
                       <TableCell>
                         <p className="max-w-[14rem] truncate">{lead.email}</p>
@@ -121,6 +124,25 @@ export default function LeadsTable({ leads, loading, sort, order, onSort, onOpen
                         <p className="max-w-[14rem] truncate text-xs text-gray-500" title={v.pageName}>
                           {v.pageName || "—"}
                         </p>
+                      </TableCell>
+                      <TableCell className="hidden xl:table-cell">
+                        <p className="line-clamp-2 max-w-[16rem] text-xs text-gray-600" title={v.message}>
+                          {v.message || <span className="text-gray-400">—</span>}
+                        </p>
+                      </TableCell>
+                      <TableCell className="hidden xl:table-cell">
+                        {v.visitor ? (
+                          <>
+                            <p className="text-xs capitalize">{v.visitor.device || "—"}</p>
+                            <p className="text-[11px] text-gray-400">
+                              {[v.visitor.pages ? `${v.visitor.pages} page${Number(v.visitor.pages) === 1 ? "" : "s"}` : "", v.secondsToSubmit !== null ? fmtSeconds(v.secondsToSubmit) : ""]
+                                .filter(Boolean)
+                                .join(" · ") || "—"}
+                            </p>
+                          </>
+                        ) : (
+                          <span className="text-gray-400">—</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <StatusBadge status={lead.status} />

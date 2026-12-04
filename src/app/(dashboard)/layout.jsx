@@ -24,7 +24,7 @@ export default function DashboardLayout({ children }) {
     }
 
     return (
-        <div className="flex flex-col min-h-screen bg-gray-50">
+        <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900">
             <Header role={role} />
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6">{children}</main>
         </div>

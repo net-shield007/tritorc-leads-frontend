@@ -1,9 +1,11 @@
 import axios from "axios";
 import { logout } from "@/utils/auth"; // we'll create this
 
+// Same backend setting as lib/api.js (NEXT_PUBLIC_API_BASE_URL in .env.local); without it, the live backend.
+const API_ROOT = (process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || "https://awrpmqzwtp.ap-south-1.awsapprunner.com").replace(/\/+$/, "");
+
 const api = axios.create({
-  baseURL: "https://awrpmqzwtp.ap-south-1.awsapprunner.com/api",
-  // baseURL: "http://localhost:4000/api",
+  baseURL: `${API_ROOT}/api`,
 });
 
 api.interceptors.request.use(

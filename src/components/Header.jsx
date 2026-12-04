@@ -14,7 +14,9 @@ import api from "@/lib/axios"
 const NAV = [
     { href: "/", label: "Dashboard", exact: true, roles: ["superadmin", "admin", "editor", "viewer"] },
     { href: "/leads", label: "Leads", roles: ["superadmin", "admin", "editor", "viewer"] },
+    { href: "/map", label: "Map", roles: ["superadmin", "admin", "editor", "viewer"] },
     { href: "/users", label: "Users", roles: ["superadmin", "admin"] },
+    { href: "/settings", label: "Settings", roles: ["superadmin", "admin", "editor"] },
     { href: "/blogs", label: "Blogs", roles: ["superadmin", "admin", "blog-editor"] },
 ];
 

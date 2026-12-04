@@ -101,7 +101,7 @@ export default function LeadDrawer({ lead, canEdit, onClose, onStatusChange, onR
   return (
     <>
       <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+        <SheetContent className="w-full overflow-y-auto bg-white text-gray-900 sm:max-w-xl">
           {lead && (
             <>
               <SheetHeader className="pr-6 text-left">
@@ -236,6 +236,32 @@ export default function LeadDrawer({ lead, canEdit, onClose, onStatusChange, onR
                   </section>
                 )}
 
+                {/* Lead record */}
+                <section>
+                  <p className="text-xs font-bold uppercase text-gray-500">Lead record</p>
+                  <div className="mt-1 grid grid-cols-2 gap-3">
+                    <Field label="Lead ID">
+                      <span className="font-mono">#{lead.id}</span>
+                    </Field>
+                    <Field label="Last updated">{lead.updated_at ? fullDate(lead.updated_at) : ""}</Field>
+                    <Field label="First reply">{lead.first_contacted_at ? fullDate(lead.first_contacted_at) : ""}</Field>
+                    <Field label="Time to first reply">
+                      {lead.first_contacted_at && lead.created_at
+                        ? fmtSeconds(Math.max(0, Math.round((new Date(lead.first_contacted_at) - new Date(lead.created_at)) / 1000)))
+                        : ""}
+                    </Field>
+                    <Field label="Network country">{lead.ip_country_code}</Field>
+                    <Field label="Google Ads click">
+                      {(lead.gclid || lead.gbraid) && (
+                        <span className="break-all font-mono text-xs" title={lead.gclid || lead.gbraid}>
+                          {String(lead.gclid || lead.gbraid).slice(0, 24)}
+                          {String(lead.gclid || lead.gbraid).length > 24 ? "…" : ""}
+                        </span>
+                      )}
+                    </Field>
+                  </div>
+                </section>
+
                 {/* Status */}
                 <section className="border-t pt-4">
                   <label className="text-xs font-bold uppercase text-gray-500" htmlFor="lead-status">
@@ -300,7 +326,7 @@ export default function LeadDrawer({ lead, canEdit, onClose, onStatusChange, onR
       </Sheet>
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
-        <AlertDialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto">
+        <AlertDialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto bg-white text-gray-900">
           <AlertDialogHeader>
             <AlertDialogTitle>{confirm && confirm.previous ? "Send this reply again?" : "Send this reply?"}</AlertDialogTitle>
             <AlertDialogDescription>

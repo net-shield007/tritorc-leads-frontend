@@ -6,6 +6,7 @@ import { AlertCircle, ExternalLink, MapPin, RefreshCw } from "lucide-react";
 import { fetchPPCFacets, fetchPPCMap, fetchVisitMap } from "@/lib/api";
 import { ago } from "@/lib/adminDates";
 import { toApiParams, useLeadFilters } from "@/lib/useLeadFilters";
+import { COUNTRY_CENTERS } from "@/lib/countryCenters";
 import { AdminContext } from "./context";
 import LeadsToolbar from "./LeadsToolbar";
 import { STATUSES, statusInfo } from "./status";
@@ -161,6 +162,7 @@ export default function MapView() {
   const geocodeQueue = useRef({ active: 0, waiting: [] });
   const locateCountry = useCallback(
     (code) => {
+      if (COUNTRY_CENTERS[code]) return Promise.resolve(COUNTRY_CENTERS[code]); // built in: no Geocoding API needed
       if (countryPosRef.current.has(code)) return Promise.resolve(countryPosRef.current.get(code));
       if (countryPendingRef.current.has(code)) return countryPendingRef.current.get(code);
       const geocoder = new maps.Geocoder();

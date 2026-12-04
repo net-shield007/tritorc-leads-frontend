@@ -3,7 +3,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, Loader2, RotateCcw, Save } from "lucide-react";
-import { fetchTemplates, previewTemplate, resetTemplate, saveTemplate } from "@/lib/api";
+import * as adminTemplates from "@/lib/api";
 import { canEdit, canManageTemplates } from "@/lib/auth";
 import { ago } from "@/lib/adminDates";
 import { AdminContext } from "./context";
@@ -20,9 +20,15 @@ const errorText = (err, fallback) => err?.response?.data?.error || fallback;
 
 // Settings: the mails sent from the lead drawer. Pick a template, change the subject and message, see the
 // mail as the lead will get it, and save. Only admin and superadmin can change them.
-export default function SettingsView() {
+// The old dashboard reuses this screen with its own login: role (the logged-in role), client (fetchTemplates,
+// previewTemplate, saveTemplate, resetTemplate), notify ({ success, error }) and embedded (no <main> of its own).
+export default function SettingsView({ role: roleProp, client = adminTemplates, notify = toast, embedded = false }) {
   const { user } = useContext(AdminContext);
-  const canSave = canManageTemplates(user?.role);
+  const role = roleProp || user?.role;
+  const { fetchTemplates, previewTemplate, resetTemplate, saveTemplate } = client;
+  const Page = embedded ? "div" : "main";
+  const pageClass = embedded ? "" : "mx-auto max-w-7xl px-4 py-6";
+  const canSave = canManageTemplates(role);
 
   const [meta, setMeta] = useState(null); // { from, placeholders, editable }
   const [templates, setTemplates] = useState([]);
@@ -49,7 +55,7 @@ export default function SettingsView() {
     }
   };
 
-  const allowed = canEdit(user?.role); // viewers have no Settings page (the tab is hidden; this covers a typed URL)
+  const allowed = canEdit(role); // viewers have no Settings page (the tab is hidden; this covers a typed URL)
 
   useEffect(() => {
     if (allowed) load();
@@ -97,11 +103,11 @@ export default function SettingsView() {
     try {
       const updated = await saveTemplate(current.template, draft);
       replaceTemplate(updated);
-      toast.success("Saved. New replies use this wording.");
+      notify.success("Saved. New replies use this wording.");
     } catch (err) {
       const code = err?.response?.status;
       if (code === 401 || code === 469) return;
-      toast.error(errorText(err, "Could not save. Please try again."));
+      notify.error(errorText(err, "Could not save. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -114,11 +120,11 @@ export default function SettingsView() {
       const updated = await resetTemplate(current.template);
       replaceTemplate(updated);
       setDraft({ subject: updated.subject, body: updated.body });
-      toast.success("Back to the original wording.");
+      notify.success("Back to the original wording.");
     } catch (err) {
       const code = err?.response?.status;
       if (code === 401 || code === 469) return;
-      toast.error(errorText(err, "Could not reset. Please try again."));
+      notify.error(errorText(err, "Could not reset. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -143,18 +149,18 @@ export default function SettingsView() {
 
   if (!allowed) {
     return (
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <Page className={pageClass}>
         <h1 className="text-2xl font-black">Settings</h1>
         <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           Your role cannot open Settings. Ask an admin if you need the reply templates changed.
         </div>
-      </main>
+      </Page>
     );
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-6">
+    <Page className={pageClass}>
       <div className="mb-5">
         <h1 className="text-2xl font-black">Settings</h1>
         <p className="mt-1 text-sm text-gray-600">
@@ -321,6 +327,6 @@ export default function SettingsView() {
           )}
         </div>
       )}
-    </main>
+    </Page>
   );
 }

@@ -21,12 +21,23 @@ import { ago } from "@/lib/adminDates";
 
 const CAN_REPLY = ["superadmin", "admin", "editor"];
 
+// A 404 without a message from our API means the server has no reply routes yet (an older backend version).
+const NOT_DEPLOYED = "Email replies for this type of lead are not available on this server yet. The backend needs to be updated first.";
+const failureText = (err, fallback) => {
+  const status = err?.response?.status;
+  if (err?.response?.data?.error) return err.response.data.error;
+  if (status === 404) return NOT_DEPLOYED;
+  if (!err?.response) return "Could not reach the server. Check your connection and try again.";
+  return fallback;
+};
+
 // Reply by email from a lead's popup, the same way as on the /admin PPC leads: pick a canned reply, read the
 // mail as this lead will get it, confirm, and it goes out from response@tritorc.com. Everything sent is listed.
 // kind: "contact" | "product" | "distribution" (the lead's API path). onStatusChange(status) is called when
 // the reply moved the lead to a new status ("We will help you" marks a new lead as Contacted).
-export default function LeadReplyPanel({ kind, lead, onStatusChange }) {
-  const { role } = useContext(AuthContext);
+export default function LeadReplyPanel({ kind, lead, role: roleProp, onStatusChange }) {
+  const { role: contextRole } = useContext(AuthContext);
+  const role = roleProp || contextRole;
   const allowed = CAN_REPLY.includes(role);
   const [history, setHistory] = useState([]);
   const [sending, setSending] = useState(null);
@@ -57,7 +68,7 @@ export default function LeadReplyPanel({ kind, lead, onStatusChange }) {
     api
       .post(`${base}/reply-preview`, { template })
       .then((res) => alive && setMail({ preview: res.data, loading: false, error: "" }))
-      .catch((err) => alive && setMail({ preview: null, loading: false, error: err?.response?.data?.error || "Could not load the preview." }));
+      .catch((err) => alive && setMail({ preview: null, loading: false, error: failureText(err, "Could not load the preview.") }));
     return () => {
       alive = false;
     };
@@ -84,7 +95,7 @@ export default function LeadReplyPanel({ kind, lead, onStatusChange }) {
         setHistory((h) => [{ template: btn.template, created_at: data.sent_at }, ...h]);
         toast.warn(`${btn.label} was already sent ${ago(data.sent_at)}. Open it again to send it once more.`);
       } else {
-        toast.error(data?.error || "Could not send the email. Please try again.");
+        toast.error(failureText(err, "Could not send the email. Please try again."));
       }
     } finally {
       setSending(null);
@@ -125,7 +136,7 @@ export default function LeadReplyPanel({ kind, lead, onStatusChange }) {
       )}
 
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
-        <AlertDialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto">
+        <AlertDialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto bg-white text-gray-900">
           <AlertDialogHeader>
             <AlertDialogTitle>{confirm && confirm.previous ? "Send this reply again?" : "Send this reply?"}</AlertDialogTitle>
             <AlertDialogDescription>
