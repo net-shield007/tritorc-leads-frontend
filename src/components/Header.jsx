@@ -15,6 +15,8 @@ const NAV = [
     { href: "/", label: "Dashboard", exact: true, roles: ["superadmin", "admin", "editor", "viewer"] },
     { href: "/leads", label: "Leads", roles: ["superadmin", "admin", "editor", "viewer"] },
     { href: "/map", label: "Map", roles: ["superadmin", "admin", "editor", "viewer"] },
+    { href: "/questionnaires", label: "Questionnaires", roles: ["superadmin", "admin", "editor", "viewer"] },
+    { href: "/calculator-settings", label: "Calculators", roles: ["superadmin", "admin", "editor"] },
     { href: "/users", label: "Users", roles: ["superadmin", "admin"] },
     { href: "/settings", label: "Settings", roles: ["superadmin", "admin", "editor"] },
 ];

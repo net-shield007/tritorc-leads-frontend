@@ -44,3 +44,10 @@ export function canEdit(role) {
 export function canManageTemplates(role) {
   return ['superadmin', 'admin'].includes(role);
 }
+
+// The classic dashboard stores its login as "access_token"; use it for the screens that read "tritorc_token".
+export function setAuthTokenFromLegacy() {
+  if (typeof window === 'undefined') return;
+  const legacy = localStorage.getItem('access_token');
+  if (legacy) localStorage.setItem('tritorc_token', legacy);
+}
