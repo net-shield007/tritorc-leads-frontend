@@ -1,0 +1,25 @@
+// Approximate centre of every country offered in the phone field (lib/countryDial.js), as { lat, lng }.
+// Used to place country-level markers without calling Google's Geocoding API.
+export const COUNTRY_CENTERS = {
+  SA: { lat: 24.0, lng: 45.0 }, AE: { lat: 24.3, lng: 54.4 }, QA: { lat: 25.3, lng: 51.2 }, KW: { lat: 29.3, lng: 47.5 },
+  OM: { lat: 21.5, lng: 55.9 }, BH: { lat: 26.0, lng: 50.55 }, IN: { lat: 22.0, lng: 79.0 }, PK: { lat: 30.4, lng: 69.3 },
+  BD: { lat: 23.7, lng: 90.4 }, LK: { lat: 7.9, lng: 80.7 }, NP: { lat: 28.4, lng: 84.1 }, EG: { lat: 26.8, lng: 30.8 },
+  JO: { lat: 31.2, lng: 36.5 }, LB: { lat: 33.9, lng: 35.9 }, IQ: { lat: 33.2, lng: 43.7 }, IR: { lat: 32.4, lng: 53.7 },
+  IL: { lat: 31.0, lng: 34.9 }, TR: { lat: 39.0, lng: 35.2 }, YE: { lat: 15.6, lng: 48.5 }, SY: { lat: 34.8, lng: 38.9 },
+  LY: { lat: 26.3, lng: 17.2 }, DZ: { lat: 28.0, lng: 2.6 }, MA: { lat: 31.8, lng: -7.1 }, TN: { lat: 33.9, lng: 9.5 },
+  SD: { lat: 15.6, lng: 30.2 }, NG: { lat: 9.1, lng: 8.7 }, GH: { lat: 7.9, lng: -1.0 }, KE: { lat: 0.0, lng: 37.9 },
+  ZA: { lat: -29.0, lng: 24.0 }, TZ: { lat: -6.4, lng: 34.9 }, UG: { lat: 1.4, lng: 32.3 }, ET: { lat: 9.1, lng: 40.5 },
+  AO: { lat: -11.2, lng: 17.9 }, MZ: { lat: -18.7, lng: 35.5 }, KZ: { lat: 48.0, lng: 67.0 }, RU: { lat: 61.5, lng: 99.0 },
+  AZ: { lat: 40.1, lng: 47.6 }, TM: { lat: 39.0, lng: 59.6 }, UZ: { lat: 41.4, lng: 64.6 }, GE: { lat: 42.3, lng: 43.4 },
+  AM: { lat: 40.1, lng: 45.0 }, CN: { lat: 35.9, lng: 104.2 }, JP: { lat: 36.2, lng: 138.3 }, KR: { lat: 36.5, lng: 127.8 },
+  SG: { lat: 1.35, lng: 103.8 }, MY: { lat: 4.2, lng: 102.0 }, ID: { lat: -2.5, lng: 118.0 }, TH: { lat: 15.9, lng: 101.0 },
+  VN: { lat: 14.1, lng: 108.3 }, PH: { lat: 12.9, lng: 121.8 }, HK: { lat: 22.3, lng: 114.2 }, TW: { lat: 23.7, lng: 121.0 },
+  AU: { lat: -25.3, lng: 133.8 }, NZ: { lat: -41.0, lng: 174.0 }, GB: { lat: 54.0, lng: -2.5 }, DE: { lat: 51.2, lng: 10.4 },
+  FR: { lat: 46.6, lng: 2.4 }, IT: { lat: 42.8, lng: 12.6 }, ES: { lat: 40.4, lng: -3.7 }, NL: { lat: 52.2, lng: 5.3 },
+  BE: { lat: 50.6, lng: 4.7 }, SE: { lat: 62.0, lng: 15.0 }, NO: { lat: 64.5, lng: 11.5 }, DK: { lat: 56.0, lng: 10.0 },
+  FI: { lat: 64.0, lng: 26.0 }, PL: { lat: 52.0, lng: 19.4 }, PT: { lat: 39.6, lng: -8.0 }, GR: { lat: 39.1, lng: 22.9 },
+  CH: { lat: 46.8, lng: 8.2 }, AT: { lat: 47.6, lng: 14.1 }, IE: { lat: 53.2, lng: -8.1 }, RO: { lat: 45.9, lng: 25.0 },
+  US: { lat: 39.8, lng: -98.6 }, CA: { lat: 56.1, lng: -106.3 }, MX: { lat: 23.6, lng: -102.5 }, BR: { lat: -10.8, lng: -52.9 },
+  AR: { lat: -34.0, lng: -64.0 }, CL: { lat: -30.0, lng: -71.0 }, CO: { lat: 4.6, lng: -74.1 }, PE: { lat: -9.2, lng: -75.0 },
+  VE: { lat: 7.0, lng: -66.0 },
+};

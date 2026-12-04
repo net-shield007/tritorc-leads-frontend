@@ -49,10 +49,10 @@ export default function UserPage() {
     };
 
     return (
-        <div className="p-6 bg-gray-50 min-h-screen">
+        <div className="space-y-6">
             <ToastContainer />
-            <div className="max-w-lg mx-auto bg-white rounded-xl shadow-md p-6">
-                <h1 className="text-2xl font-semibold text-gray-800 mb-4">
+            <div className="max-w-lg mx-auto rounded-xl border bg-white p-6 shadow-sm">
+                <h1 className="mb-4 text-2xl font-black text-gray-900">
                     Add New User
                 </h1>
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -120,7 +120,7 @@ export default function UserPage() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full py-2 px-4 bg-red-600 text-white rounded-lg shadow hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-blue-500"
+                        className="w-full py-2 px-4 bg-[#D6312F] text-white rounded-lg shadow hover:bg-[#b72826] font-bold focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#D6312F]"
                     >
                         {loading ? "Creating..." : "Create User"}
                     </button>
